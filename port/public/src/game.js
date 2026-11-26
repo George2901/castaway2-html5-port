@@ -41,6 +41,8 @@ export class Game {
     this.prompt = null;
     this.lastSwing = 0;
     this.projectiles = [];
+    this.materials = [];
+    this.time = 8;
     this.attackCooldown = 0;
     this.heroAttackTimer = 0;
     this.heroSwing = 0;
@@ -314,7 +316,7 @@ export class Game {
       const ref = this.data.enemies[cls];
       if (!ref) continue;
       const lvl = ref.lvl || 1;
-      const str = Math.round((ref.STR || 1) + 0); // base stat; rates only apply to pets in the original
+      const str = Math.round((ref.STR || 1) + lvl * (ref.STR_Rate || 0));
       const def = Math.round((ref.DEF || 1) + lvl * (ref.DEF_Rate || 0));
       const agi = Math.round((ref.AGI || 1) + lvl * (ref.AGI_Rate || 0));
       const mag = Math.round((ref.MAG || 0) + lvl * (ref.MAG_Rate || 0));
@@ -344,6 +346,7 @@ export class Game {
         sprite: ref.spriteName || `enemy_${cls.replace(/_Baby|_Mom/, '')}`,
       });
     }
+    this.spawnMaterials();
     this.spawnPet();
     // visiting a map that has a teleport store registers the teleport point (Map.build -> Teleport.checkTeleportAdded)
     if (map.stores.some((st) => st.kind === 'Teleport') && !this.hero.teleports.includes(this.world.key)) {
@@ -391,6 +394,8 @@ export class Game {
   update(dt) {
     if (!this.hero || this.paused) return;
     this.playtime += dt;
+    // 0.25 in-game hours per 30 real seconds (Time.as)
+    this.time = (this.time + (dt / 30) * 0.25) % 24;
     this.transitionLock = Math.max(0, this.transitionLock - dt);
     this.attackCooldown = Math.max(0, this.attackCooldown - dt);
     this.heroSwing = Math.max(0, this.heroSwing - dt);
@@ -591,6 +596,10 @@ export class Game {
       e.state = 'chase';
       this.floatText(`-${dmg}`, e.x, e.y - 58, crit ? '#ffd23f' : '#ffffff');
       if (e.hp <= 0) this.killEnemy(e);
+    }
+    if (!hit) {
+      const dir = DIRS[h.facing] || DIRS.s;
+      if (this.hitWorldObjects(dir)) hit = true;
     }
     if (!hit) this.whiff = 0.12;
   }
@@ -946,6 +955,12 @@ export class Game {
       let hit = null;
       let targetKind = null;
       if (p.owner === 'hero') {
+        const m = this.materialAt(p.x, p.y + 18);
+        if (m) {
+          p.ttl = 0;
+          this.hitMaterial(m, Math.max(1, Math.round(p.power)));
+          continue;
+        }
         for (const e of this.enemies) {
           if (e.dead) continue;
           if (Math.hypot(e.x - p.x, e.y - 24 - p.y) < 30) { hit = e; targetKind = 'enemy'; break; }
@@ -1129,6 +1144,88 @@ export class Game {
     return best;
   }
 
+  // ---------------------------------------------------------------- world objects
+  spawnMaterials() {
+    this.materials = [];
+    const map = this.world.map;
+    const list = (map.materials || []).filter((m) => Array.isArray(m) && m[0]);
+    if (!list.length) return;
+    list.sort((a, b) => a[1] - b[1]);
+    for (let ty = 1; ty < this.world.h - 1; ty++) {
+      for (let tx = 1; tx < this.world.w - 1; tx++) {
+        if (!this.world.walkable(tx, ty)) continue;
+        if (Math.random() * 2000 > 2) continue;
+        let pick = list[list.length - 1];
+        const r = Math.random() * 100;
+        for (const m of list) {
+          if (r < m[1]) { pick = m; break; }
+        }
+        const item = this.data.items[pick[0]];
+        if (!item) continue;
+        this.materials.push({
+          cls: pick[0],
+          graphic: item.tileGraphic || 'materialIron',
+          hits: item.hitCount || 3,
+          x: tx * TILE + TILE / 2,
+          y: ty * TILE + TILE,
+          tx, ty,
+        });
+      }
+    }
+  }
+
+  materialAt(x, y) {
+    for (const m of this.materials) {
+      if (Math.hypot(m.x - x, m.y - 18 - y) < 42) return m;
+    }
+    return null;
+  }
+
+  hitMaterial(m, power = 1) {
+    m.hits -= power;
+    playSfx('SFXRockHit', 0.4);
+    this.floatText(`-${power}`, m.x, m.y - 40, '#d9c6a0');
+    if (m.hits > 0) return;
+    this.materials = this.materials.filter((x) => x !== m);
+    this.addItem(m.cls, 1);
+    const it = this.data.items[m.cls];
+    this.toast(`Mined ${it?.itemName || m.cls}`);
+    playSfx('SFXRockBreak', 0.45);
+    this.world.setPropName(m.tx, m.ty, null);
+  }
+
+  // swing/shoot at world objects in front of the hero
+  hitWorldObjects(dir) {
+    const h = this.hero;
+    const px = h.x + dir.x * 40;
+    const py = h.y + dir.y * 40 - 10;
+    const m = this.materialAt(px, py);
+    if (m) {
+      this.hitMaterial(m, 1);
+      return true;
+    }
+    const tx = Math.floor(px / TILE);
+    const ty = Math.floor(py / TILE);
+    if (this.world.breakableAt(tx, ty)) {
+      this.world.breakTile(tx, ty);
+      playSfx('SFXBushCut', 0.4);
+      const roll = Math.random() * 100;
+      if (roll <= 5) {
+        const drop = ['Materials.HealingHerb', 'Materials.ManaHerb', 'Materials.Wood', 'Items.TerasBerry'];
+        const cls = drop[Math.floor(Math.random() * drop.length)];
+        this.addItem(cls, 1);
+        const it = this.data.items[cls];
+        this.toast(`+${it?.itemName || cls}`);
+      } else if (roll <= 10) {
+        const gold = Math.ceil(Math.random() * 5) + 2;
+        this.hero.gold += gold;
+        this.floatText(`+${gold} gold`, px, py - 30, '#ffd76a');
+      }
+      return true;
+    }
+    return false;
+  }
+
   // ---------------------------------------------------------------- pets & eggs
   petStats(ref, lvl) {
     const def = Math.round((ref.DEF || 1) + lvl * (ref.DEF_Rate || 0)) + 5;
@@ -1277,6 +1374,7 @@ export class Game {
     if (!h.pets[index]) return false;
     h.activePet = index;
     h.pets[index].hp = h.pets[index].hp || 0;
+    this.spawnMaterials();
     this.spawnPet();
     this.toast(`${h.pets[index].name} follows you`);
     return true;
@@ -1344,6 +1442,7 @@ export class Game {
     const ctx = this.ctx;
     ctx.clearRect(0, 0, 720, 528);
     this.world.render(ctx, this.cam, (c, cam, props) => this.drawEntities(c, cam, props));
+    this.drawNight(ctx);
     drawHud(ctx, this);
   }
 
@@ -1351,12 +1450,17 @@ export class Game {
     const h = this.hero;
     // world.render already translated the context by -cam
     const actors = [];
+    for (const m of this.materials) actors.push({ y: m.y, kind: 'material', m });
     for (const d of this.drops) actors.push({ y: d.y, kind: 'drop', d });
     for (const e of this.enemies) if (!e.dead) actors.push({ y: e.y, kind: 'enemy', e });
     if (this.pet) actors.push({ y: this.pet.y, kind: 'pet' });
     if (h) actors.push({ y: h.y, kind: 'hero' });
     actors.sort((a, b) => a.y - b.y);
     for (const a of actors) {
+      if (a.kind === 'material') {
+        drawSprite(ctx, a.m.graphic, 1, a.m.x, a.m.y + 6, { fallback: false });
+        continue;
+      }
       if (a.kind === 'drop') {
         const it = this.data.items[a.d.cls];
         const icon = it?.itemIco;
@@ -1410,6 +1514,17 @@ export class Game {
       ctx.fillStyle = `rgba(255,40,40,${Math.max(0, this.heroHitFlash)})`;
       ctx.fillRect(0, 0, 720, 528);
     }
+  }
+
+  drawNight(ctx) {
+    const t = this.time;
+    let dark = 0;
+    if (t >= 20 || t < 5) dark = 0.5;
+    else if (t >= 18) dark = ((t - 18) / 2) * 0.5;
+    else if (t < 7) dark = (1 - (t - 5) / 2) * 0.5;
+    if (dark <= 0) return;
+    ctx.fillStyle = `rgba(12,18,48,${dark.toFixed(3)})`;
+    ctx.fillRect(0, 0, 720, 528);
   }
 
   drawSwing(ctx, h) {

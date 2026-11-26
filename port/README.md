@@ -35,15 +35,18 @@ Jucabil acum:
 - magazine: General Store si Blacksmith (cumparare la pret intreg, vanzare la jumatate), Inn (odihna `lvl*10` gold, HP/MP plin), Teleport (puncte deblocate la vizitarea hartii, cost `(|delta zona|+1)*75`)
 - forje: 8 forje unice cu retete proprii (ex. Round + Old Knight's Memento -> Warrior shield), consuma ingredientele si rezultatul intra in inventar
 - statui: 16 statui de talisman, la interactiune dau talismanul si prop-ul devine idolul "off"
+- minereuri: noduri de materiale spawnate pe tile-uri walkable (IronOre, SapphireShard etc.), sparte cu atacuri si colectate in inventar
+- obiecte distructibile: tufisuri din `mapBreakableArr`, taiate cu atacul, cu sansa de ierburi sau gold
+- ciclu zi/noapte: timp 0-24 cu overlay intunecat noaptea, ceas in HUD, 0.25 ore la 30 secunde ca in `Time.as`
+- rate de stat pentru inamici: STR/DEF/AGI/MAG = baza + nivel * rata, ca in `Character.setStats`
 
 Lipseste (urmatoarele etape, in ordinea prioritatii):
 
-1. Bossi si ratele de stat ale inamicilor (`STR_Rate` etc.), abilitati speciale de boss
-2. Obiecte distructibile (tufisuri, minereuri) si materiale care respawn, plus talismanele ca bonus pasiv
-3. Ciclul zi/noapte (Time, night overlay) si world map
-4. Dialoguri NPC/tutoriale, sigilii dezactivate dupa terminarea questurilor, ecran de nume in stilul original
-5. Animatii de mers/atac pe directii si sunet complet pentru toate evenimentele
-6. 3 sloturi de save in format apropiat de original
+1. Bossi: abilitati speciale si faze, plus talismanele ca bonus pasiv
+2. Respawn-ul materialelor si evenimentele de harta (Area1Map2..12, EndGame)
+3. World map cu calatorie si dialoguri NPC/tutoriale
+4. Animatii de mers/atac pe directii si sunet complet pentru toate evenimentele
+5. 3 sloturi de save in format apropiat de original
 
 ## Structura
 

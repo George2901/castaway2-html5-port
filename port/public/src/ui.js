@@ -30,6 +30,14 @@ export function drawHud(ctx, game) {
   bar(ctx, 18, 49, 210, 8, h.mp / game.heroMaxMp(), '#3b6fc9', `MP ${Math.ceil(h.mp)}/${game.heroMaxMp()}`);
   bar(ctx, 18, 62, 210, 5, h.exp / expNeeded(h.lvl), '#8fce4f', '');
 
+  const hours = Math.floor(game.time || 0);
+  const minutes = Math.floor(((game.time || 0) % 1) * 60);
+  const clock = `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`;
+  ctx.font = 'bold 11px Trebuchet MS';
+  ctx.textAlign = 'right';
+  ctx.fillStyle = hours >= 20 || hours < 6 ? '#9fb6e0' : '#ffe9b0';
+  ctx.fillText(`${hours >= 20 || hours < 6 ? 'night' : 'day'} ${clock}`, 228, 74);
+
   if (game.prompt && !game.paused) {
     ctx.textAlign = 'center';
     ctx.font = 'bold 13px Trebuchet MS';

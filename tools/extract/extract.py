@@ -223,6 +223,23 @@ def load_maps():
                     brow.append(0)
                 grid.append(row)
                 pgrid.append(prow)
+            break_names = []
+            bindex = {}
+            break_grid = []
+            for y in range(h):
+                brow = []
+                for x in range(w):
+                    b = brk[y][x] if y < len(brk) and x < len(brk[y]) else None
+                    b = norm_tile(b)
+                    if b is None:
+                        brow.append(-1)
+                    else:
+                        if b not in bindex:
+                            bindex[b] = len(break_names)
+                            break_names.append(b)
+                        brow.append(bindex[b])
+                break_grid.append(brow)
+
             walk_grid = []
             for y in range(h):
                 r = []
@@ -268,7 +285,7 @@ def load_maps():
             enemies = [[str(e[0]).split(".")[-1], e[1], e[2]] for e in raw_e
                        if isinstance(e, list) and len(e) >= 3 and isinstance(e[1], (int, float))]
             raw_m = field(src, "mapMaterials") or []
-            materials = [str(m[0]).split(".")[-1] for m in raw_m if isinstance(m, list) and m]
+            materials = [[resolve_ident(imp, m[0]), m[1] if len(m) > 1 else 100] for m in raw_m if isinstance(m, list) and m]
             spawn = field(src, "mapCharArr") or [0, 0]
             pet_spawn = field(src, "mapPetArr")
             maps[key] = {
@@ -280,6 +297,7 @@ def load_maps():
                 "tiles": names, "base": grid,
                 "props": props, "propGrid": pgrid,
                 "walk": walk_grid,
+                "breakTiles": break_names, "breakGrid": break_grid,
                 "links": links,
                 "stores": stores, "gates": gates, "statues": statues, "sigils": sigils,
                 "forges": forges, "items": items, "enemies": enemies,
@@ -294,7 +312,7 @@ ITEM_DIRS = ["Items", "Materials", "Accessories", "Armor", "Shields", "Weapons",
 ITEM_FIELDS = ["itemName", "itemDesc", "itemWeight", "itemValue", "itemCategory", "stackable",
                "equipmentType", "statSTR", "statDEF", "statAGI", "statMAG", "classification",
                "delayTime", "critPercentage", "stunPercentage", "stunTime", "healAmt", "manaAmt",
-               "recoilAmt", "itemIco", "targeted", "friendly"]
+               "recoilAmt", "itemIco", "targeted", "friendly", "tileGraphic", "hitCount"]
 
 
 def load_items():

@@ -24,6 +24,7 @@ export class World {
     this.propGrid = map.propGrid.map((row) => row.slice());
     this.walkGrid = map.walk.map((row) => row.slice());
     this.propOverride = new Map();
+    this.breakGrid = map.breakGrid.map((row) => row.slice());
     return map;
   }
 
@@ -62,6 +63,18 @@ export class World {
 
   isBlocked(tx, ty) {
     return this._blocked.has(ty * this.w + tx);
+  }
+
+  breakableAt(tx, ty) {
+    if (!this.inBounds(tx, ty)) return false;
+    return this.breakGrid[ty][tx] >= 0;
+  }
+
+  breakTile(tx, ty) {
+    if (!this.inBounds(tx, ty)) return;
+    this.propOverride.set(ty * this.w + tx, null);
+    this.walkGrid[ty][tx] = 1;
+    this.breakGrid[ty][tx] = -1;
   }
 
   canWalk(tx, ty) {
