@@ -1,0 +1,11 @@
+.DS_Store
+*.log
+
+# decompilation workspace (large, contains the original SWF and decompiled sources)
+rev/
+web/
+tools/jdk21/
+tools/ffdec/
+tools/jpexs-decompiler/
+tools/preview/
+tools/extract/__pycache__/

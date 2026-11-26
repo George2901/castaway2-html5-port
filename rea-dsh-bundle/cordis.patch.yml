@@ -1,0 +1,13 @@
+- insert:
+    - id: rea-mcp
+      name: "@deepseek-ai/dsh-mcp-client"
+      config:
+        serverName: rea
+        transport: stdio
+        command: /usr/local/bin/node
+        args:
+          - /Users/cdr/.local/lib/node_modules/rea-agents/scripts/rea.mjs
+          - mcp
+        env:
+          REA_MCP_TOOL_FAMILIES: session,direct,enhanced,native,artifact
+        toolCallTimeoutMs: 450000

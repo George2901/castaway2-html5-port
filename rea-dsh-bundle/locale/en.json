@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "REA reverse engineering",
+    "description": "Connects the REA MCP server, giving the agent binary, application, and runtime reverse-engineering tools such as opening a target, decompiling, reading symbols, and tracing native behavior. Tools appear as mcp__rea__*; the advertised set covers the session, direct, enhanced, native, and artifact families (~46k tokens of schemas per request). Frida-backed tools need an extra install step and stay unavailable otherwise; widen or narrow the set with REA_MCP_TOOL_FAMILIES in this bundle's patch.",
+    "detail": "docs/DETAIL.md"
+  }
+}

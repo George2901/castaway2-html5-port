@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="300" viewBox="0 0 640 300" fill="none">
+  <rect x="56" y="82" width="190" height="136" rx="14" stroke="#5B6B80" stroke-width="2"/>
+  <path d="M84 132l16 12-16 12" stroke="#4C8DFF" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M112 134h44M112 154h62" stroke="#7C8AA0" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M112 174h30" stroke="#7C8AA0" stroke-width="3.5" stroke-linecap="round"/>
+
+  <path d="M262 120h104" stroke="#4C8DFF" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M360 112l10 8-10 8" stroke="#4C8DFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M378 182H274" stroke="#4C8DFF" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M280 174l-10 8 10 8" stroke="#4C8DFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <rect x="394" y="82" width="190" height="136" rx="14" stroke="#5B6B80" stroke-width="2"/>
+  <rect x="432" y="130" width="40" height="36" rx="7" fill="#5B6B80"/>
+  <g stroke="#5B6B80" stroke-width="3" stroke-linecap="round">
+    <path d="M442 130v-7M452 130v-7M462 130v-7"/>
+    <path d="M442 166v7M452 166v7M462 166v7"/>
+    <path d="M432 140h-7M432 151h-7"/>
+    <path d="M472 140h7M472 151h7"/>
+  </g>
+  <circle cx="500" cy="124" r="17" stroke="#4C8DFF" stroke-width="5"/>
+  <path d="M512 136l14 14" stroke="#4C8DFF" stroke-width="5.5" stroke-linecap="round"/>
+</svg>

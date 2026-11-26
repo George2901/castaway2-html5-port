@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Castaway 2 - HTML5 port</title>
+<link rel="icon" href="data:,">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #0b1016; overflow: hidden; font-family: "Trebuchet MS", Verdana, sans-serif; color: #f2e6c9; }
+  #app { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+  #stage { position: relative; width: 720px; height: 528px; transform-origin: center center; background: #111; }
+  canvas { display: block; width: 720px; height: 528px; image-rendering: pixelated; }
+  .screen { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: radial-gradient(circle at 50% 30%, #24445c 0%, #0d1b26 65%, #060b10 100%); }
+  .hidden { display: none !important; }
+  h1 { margin: 0; font-size: 54px; letter-spacing: 3px; color: #ffd76a; text-shadow: 0 4px 0 #6b3d10, 0 6px 18px #000; font-family: "Trebuchet MS", sans-serif; }
+  .sub { opacity: .8; letter-spacing: 1px; margin-top: -8px; }
+  button { font: inherit; font-size: 17px; padding: 10px 26px; min-width: 230px; color: #201305; background: linear-gradient(#ffd76a, #e8a33a); border: 2px solid #7a4a12; border-radius: 8px; cursor: pointer; box-shadow: 0 3px 0 #5b3409; }
+  button:hover { filter: brightness(1.08); }
+  button:active { transform: translateY(2px); box-shadow: 0 1px 0 #5b3409; }
+  button.dark { background: linear-gradient(#5c7b93, #34506a); color: #eaf2f8; border-color: #16283a; box-shadow: 0 3px 0 #0d1b28; }
+  .hint { font-size: 12px; opacity: .65; max-width: 470px; text-align: center; line-height: 1.5; }
+  #panel { z-index: 10; position: absolute; inset: 32px; background: rgba(20, 14, 8, .94); border: 3px solid #a8792f; border-radius: 10px; padding: 14px 18px; display: flex; flex-direction: column; }
+  #panelHead { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  #panelHead h2 { margin: 0; font-size: 20px; color: #ffd76a; letter-spacing: 1px; }
+  #panelBody { overflow: auto; flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; align-content: start; }
+  .row { display: flex; justify-content: space-between; gap: 8px; padding: 5px 8px; background: #2d2213; border: 1px solid #58401c; border-radius: 5px; font-size: 13px; cursor: default; }
+  .row.click { cursor: pointer; }
+  .row.click:hover { background: #3d2f1b; }
+  .row b { color: #ffd76a; font-weight: 600; }
+  .dim { opacity: .55; }
+  #toast { position: absolute; left: 50%; bottom: 70px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 4px; pointer-events: none; }
+  .toast { background: rgba(10, 8, 4, .82); border: 1px solid #8a6425; color: #ffe6a8; padding: 4px 12px; border-radius: 12px; font-size: 13px; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="stage">
+    <canvas id="cv" width="720" height="528"></canvas>
+    <div id="title" class="screen">
+      <h1>CASTAWAY 2</h1>
+      <div class="sub">Isle of the Titans - HTML5 port</div>
+      <button id="btnNew">New Game</button>
+      <button id="btnContinue" class="dark">Continue</button>
+      <div class="hint">
+        WASD / arrow keys: move. Space or left click: attack.<br>
+        E: interact (sigil, gate, store). 1-8: quick skills. Z / X: health / mana potion.<br>
+        I: inventory. C: crafting. Q: quests. K: skills. P: stable. Esc: close.
+      </div>
+      <div class="hint" id="titleVersion"></div>
+    </div>
+    <div id="panel" class="hidden">
+      <div id="panelHead"><h2 id="panelTitle">Inventory</h2><button id="panelClose" class="dark" style="min-width:0;padding:4px 12px;font-size:13px">Close (Esc)</button></div>
+      <div id="panelBody"></div>
+    </div>
+    <div id="toast"></div>
+  </div>
+</div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
