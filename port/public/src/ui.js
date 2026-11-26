@@ -2,6 +2,7 @@
 import { TILE } from './data.js';
 import { expNeeded } from './combat.js';
 import { drawSprite } from './assets.js';
+import { listSaves, deleteSlot, formatDate, SLOT_AUTO, SLOTS } from './save.js';
 
 const panel = () => document.getElementById('panel');
 const panelTitle = () => document.getElementById('panelTitle');
@@ -249,6 +250,7 @@ export class Panels {
     else if (kind === 'forge') this.renderForge();
     else if (kind === 'stable') this.renderStable();
     else if (kind === 'skills') this.renderSkills();
+    else if (kind === 'save') this.renderSave();
     else if (kind === 'petrevive') this.renderPetRevive();
   }
 
@@ -414,6 +416,59 @@ export class Panels {
       if (g.forgeItem(forge)) this.renderForge();
     } : null);
     if (!ok) btn.classList.add('dim');
+  }
+
+  renderSave() {
+    const g = this.game;
+    panelTitle().textContent = 'Save / Load';
+    panelBody().innerHTML = '';
+    const saves = listSaves();
+    for (const { slot, entry } of saves) {
+      const isAuto = slot === SLOT_AUTO;
+      const sv = entry && entry.save;
+      const label = isAuto ? 'Autosave' : `Slot ${slot}`;
+      const info = sv ? `${sv.name} Lv ${sv.lvl} - ${this.data.maps[sv.map]?.name || sv.map}` : 'empty';
+      const date = entry ? formatDate(entry.savedAt) : '';
+      const div = this.row(`${label}: ${info}`, date, null);
+      div.style.flexWrap = 'wrap';
+      if (!isAuto) {
+        const saveBtn = document.createElement('button');
+        saveBtn.textContent = 'Save';
+        saveBtn.style.minWidth = '0';
+        saveBtn.style.padding = '2px 10px';
+        saveBtn.addEventListener('click', () => {
+          g.slot = slot;
+          g.save(false);
+          this.renderSave();
+        });
+        div.appendChild(saveBtn);
+      }
+      if (entry) {
+        const loadBtn = document.createElement('button');
+        loadBtn.textContent = 'Load';
+        loadBtn.className = 'dark';
+        loadBtn.style.minWidth = '0';
+        loadBtn.style.padding = '2px 10px';
+        loadBtn.addEventListener('click', () => {
+          g.onLoadSlot ? g.onLoadSlot(slot) : null;
+          this.close();
+        });
+        div.appendChild(loadBtn);
+        if (!isAuto) {
+          const delBtn = document.createElement('button');
+          delBtn.textContent = 'X';
+          delBtn.className = 'dark';
+          delBtn.style.minWidth = '0';
+          delBtn.style.padding = '2px 8px';
+          delBtn.addEventListener('click', () => {
+            deleteSlot(slot);
+            this.renderSave();
+          });
+          div.appendChild(delBtn);
+        }
+      }
+    }
+    panelBody().appendChild(section('Autosave runs on every map change and every 60 seconds.', true));
   }
 
   renderSkills() {

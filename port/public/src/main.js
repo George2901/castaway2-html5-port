@@ -3,7 +3,7 @@ import { loadData } from './data.js';
 import { loadSprites, spriteCount } from './assets.js';
 import { Game } from './game.js';
 import { Panels, toast } from './ui.js';
-import { hasSave, saveGame, loadGame, clearSave } from './save.js';
+import { hasAnySave, latestSave, readSlot, writeSlot, deleteSlot, migrateOldSave, listSaves, SLOT_AUTO, formatDate } from './save.js';
 import { initSounds, playMusic, toggleMute, isMuted } from './sounds.js';
 
 const canvas = document.getElementById('cv');
@@ -33,15 +33,25 @@ function startGame(fresh) {
   game.onOpenSigil = (sigil) => panels.show('quests', { sigil });
   game.onOpenPanel = (kind, ctx) => panels.show(kind, ctx);
   game.onSave = (save, auto) => {
-    if (saveGame(save, auto) && !auto) toast('Game saved');
+    const slot = auto ? SLOT_AUTO : (game.slot || 1);
+    if (writeSlot(slot, save, auto) && !auto) toast(`Saved to slot ${slot}`);
+  };
+  game.onLoadSlot = (slot) => {
+    const entry = readSlot(slot);
+    if (!entry) { toast('Empty slot'); return; }
+    game.slot = slot;
+    game.fromSave(entry.save);
+    toast(`Loaded slot ${slot}`);
   };
   if (fresh) {
     const name = (window.prompt('Name your castaway:', 'Castaway') || 'Castaway').trim().slice(0, 14) || 'Castaway';
+    game.slot = 1;
     game.newGame(name);
   } else {
-    const save = loadGame();
-    if (!save) return;
-    game.fromSave(save);
+    const best = latestSave();
+    if (!best) return;
+    game.slot = best.slot;
+    game.fromSave(best.entry.save);
   }
   panels = new Panels(game, data);
   running = true;
@@ -80,6 +90,7 @@ function onKeyDown(e) {
   if (k === 'q') { panels.toggle('quests'); return; }
   if (k === 'p') { panels.toggle('stable'); return; }
   if (k === 'k') { panels.toggle('skills'); return; }
+  if (k === 'o') { panels.toggle('save'); return; }
   if (/^[1-8]$/.test(k) && game) { game.castSlot(Number(k) - 1); return; }
   if (k === 'e') { game.interact(); return; }
   if (k === 'm') { toast(toggleMute() ? 'Sound off' : 'Sound on'); return; }
@@ -110,8 +121,9 @@ btnContinue.addEventListener('click', () => { playMusic('musicTitle'); startGame
     await loadSprites(data.manifest);
     versionEl.textContent = `data loaded: ${Object.keys(data.maps).length} maps, ${Object.keys(data.items).length} items, ` +
       `${Object.keys(data.enemies).length} enemies, ${data.recipes.length} recipes, ${spriteCount()} sprite classes`;
-    btnContinue.disabled = !hasSave();
-    if (!hasSave()) btnContinue.classList.add('dim');
+    migrateOldSave();
+    btnContinue.disabled = !hasAnySave();
+    if (!hasAnySave()) btnContinue.classList.add('dim');
   } catch (err) {
     versionEl.textContent = 'LOAD ERROR: ' + (err && err.message ? err.message : err);
     console.error(err);
@@ -127,8 +139,15 @@ window.__castaway = {
     game.onToast = toast;
     game.onOpenSigil = (sigil) => panels.show('quests', { sigil });
     game.onOpenPanel = (kind, ctx) => panels.show(kind, ctx);
-  game.onOpenPanel = (kind, ctx) => panels.show(kind, ctx);
-    game.onSave = (save, auto) => { saveGame(save, auto); };
+    game.onSave = (save, auto) => { writeSlot(auto ? SLOT_AUTO : (game.slot || 1), save, auto); };
+    game.onLoadSlot = (slot) => {
+      const entry = readSlot(slot);
+      if (!entry) return false;
+      game.slot = slot;
+      game.fromSave(entry.save);
+      return true;
+    };
+    game.slot = 1;
     game.newGame(name);
     panels = new Panels(game, data);
     running = true;
@@ -142,16 +161,28 @@ window.__castaway = {
     game.onToast = toast;
     game.onOpenSigil = (sigil) => panels.show('quests', { sigil });
     game.onOpenPanel = (kind, ctx) => panels.show(kind, ctx);
-  game.onOpenPanel = (kind, ctx) => panels.show(kind, ctx);
-    game.onSave = (save, auto) => { saveGame(save, auto); };
-    game.fromSave(loadGame());
+    game.onSave = (save, auto) => { writeSlot(auto ? SLOT_AUTO : (game.slot || 1), save, auto); };
+    game.onLoadSlot = (slot) => {
+      const entry = readSlot(slot);
+      if (!entry) return false;
+      game.slot = slot;
+      game.fromSave(entry.save);
+      return true;
+    };
+    const dbgBest = latestSave();
+    if (!dbgBest) return false;
+    game.slot = dbgBest.slot;
+    game.fromSave(dbgBest.entry.save);
     panels = new Panels(game, data);
     running = true;
     last = performance.now();
     requestAnimationFrame(loop);
     return true;
   },
-  save: () => game && saveGame(game.toSave()),
-  load: () => loadGame(),
-  clear: () => clearSave(),
+  save: () => game && writeSlot(game.slot || 1, game.toSave()),
+  load: () => latestSave(),
+  clear() {
+    for (const slot of [SLOT_AUTO, 1, 2, 3]) deleteSlot(slot);
+  },
+  slots: () => listSaves().map((s) => ({ slot: s.slot, when: s.entry ? formatDate(s.entry.savedAt) : null })),
 };

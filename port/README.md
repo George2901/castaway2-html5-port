@@ -28,7 +28,7 @@ Jucabil acum:
 - inventar (I), echipare arme/armuri, potiuni pe Z/X, puncte de atribut
 - crafting (C): toate cele 69 retete, cu verificare de ingrediente
 - HUD (HP/MP/EXP/gold), minimapa, banner de zona, texte plutitoare
-- save/load in localStorage (autosave la schimbarea hartii si la 60 s), Continue din titlu
+- save/load in localStorage: 3 sloturi manuale + autosave (la schimbarea hartii si la 60 s), panou O, Continue din titlu incarca cel mai recent
 - questuri: 78 definite, 15 sigilii, acceptare/predare la sigiliu, progres kill/craft, recompense (gold, EXP, iteme), jurnal pe Q
 - porti: 21, blocate pana la cheia corespunzatoare (Blood of X, GateKey), deschidere cu E, tile-ul devine walkable si ramane deschis in save
 - sunet: 36 SFX + 3 piese (musicTitle/musicGameplay), pornire la primul click, mute cu M
@@ -46,7 +46,7 @@ Lipseste (urmatoarele etape, in ordinea prioritatii):
 2. Respawn-ul materialelor si evenimentele de harta (Area1Map2..12, EndGame)
 3. World map cu calatorie si dialoguri NPC/tutoriale
 4. Animatii de mers/atac pe directii si sunet complet pentru toate evenimentele
-5. 3 sloturi de save in format apropiat de original
+5. Format de save apropiat de original (SharedObject cu SHA1 si sare)
 
 ## Structura
 
