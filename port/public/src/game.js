@@ -362,6 +362,7 @@ export class Game {
     }
     this.spawnMaterials();
     this.spawnPet();
+    if (this.quests) this.quests.refreshSigils();
     if (bossHere) {
       this.toast(`BOSS: ${bossHere}`);
       this.zoneText = `BOSS - ${bossHere}`;
@@ -743,6 +744,7 @@ export class Game {
     this.prompt = null;
     const map = this.world.map;
     for (const s of map.sigils) {
+      if (this.hero.flags && this.hero.flags[`sigil-off:${s.cls}`]) continue;
       if (Math.abs(s.x - tx) <= 1 && Math.abs(s.y - ty) <= 1) {
         this.prompt = { kind: 'sigil', x: s.x, y: s.y, cls: s.cls, text: 'E: read the sigil' };
         return;
@@ -1149,6 +1151,25 @@ export class Game {
       this.floatText(`-${dmg}`, target.x, target.y - 58, crit ? '#ffd23f' : '#ffffff');
       playSfx('SFXLightning', 0.5);
       if (target.hp <= 0) this.killEnemy(target);
+      return true;
+    }
+    if (sk.kind === 'spell') {
+      // area spells (Fire Wall, Ice Wall, Miasma, Thunder Dome, Polar Burst, ...)
+      const cx = h.x + dir.x * 90;
+      const cy = h.y + dir.y * 90;
+      let hits = 0;
+      for (const e of this.enemies) {
+        if (e.dead) continue;
+        if (Math.hypot(e.x - cx, e.y - cy) > 85) continue;
+        hits++;
+        const { dmg, crit } = spellDamage({ mag: h.mag }, e, sk.atkPower || 1);
+        e.hp -= dmg;
+        e.hitFlash = 0.15;
+        this.applyStatus(e, status);
+        this.floatText(`-${dmg}`, e.x, e.y - 58, crit ? '#ffd23f' : '#ffffff');
+        if (e.hp <= 0) this.killEnemy(e);
+      }
+      playSfx(sk.cls === 'LightningTrap' ? 'SFXLightning' : 'SFXFireBall', 0.45);
       return true;
     }
     // melee specialities (Spin, Thrust, Shield Bash, ...)

@@ -59,6 +59,12 @@ export class Quests {
     if (!q) return false;
     const progress = q.questType === 0 ? (q.questEnemy || []).map(() => 0) : [];
     this.state().active.push({ cls, progress, crafted: false });
+    // Sigils.Area1Map5.giveKey(): taking Beat the Bully hands over the Sigil Gate key
+    if (cls === 'BeatTheBully') {
+      this.game.addItem('Items.GateKey', 1);
+      const it = this.data.items['Items.GateKey'];
+      this.game.toast(`Received ${it?.itemName || 'Gate Key'}`);
+    }
     return true;
   }
 
@@ -138,7 +144,23 @@ export class Quests {
       g.toast(`Reward: ${it?.itemName || item} x${qty}`);
     }
     g.toast(`Quest complete: ${q.questName}`);
+    this.refreshSigils();
     return true;
+  }
+
+  // switch a sigil to its "off" prop once every quest it offers is completed
+  refreshSigils() {
+    const g = this.game;
+    const map = g.world.map;
+    for (const sig of map.sigils || []) {
+      const def = this.data.sigils[sig.cls];
+      if (!def) continue;
+      const done = def.quests.every((q) => this.isCompleted(q)) && def.quests.length > 0;
+      if (done && !this.game.hero.flags[`sigil-off:${sig.cls}`]) {
+        this.game.hero.flags[`sigil-off:${sig.cls}`] = true;
+        g.world.setPropName(sig.x, sig.y, 'BaseSigilOff');
+      }
+    }
   }
 
   activeList() {

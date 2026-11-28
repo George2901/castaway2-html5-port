@@ -23,6 +23,9 @@ Jucabil acum:
 - proiectile: arme ranged (Boomerang, Throwing Star, darts) trag cu proiectil, spell-urile cu proiectil (Fireball, Ice Shard, etc.) si inamicii cu `shoots` (Fire Spit, Stun Stare, Snake Lightning)
 - statusuri: poison (tic pe secunda), stun, freeze, slow, boost, cu durata si efect pe miscare/atac
 - skill-uri: 3 attacks + 17 spell-uri invatate cu puncte de skill (1 pe nivel), quick slots 1-8, mana si cooldown per skill; K deschide panoul
+- spell-uri pe arii: Fire Wall, Ice Wall, Miasma, Thunder Dome, Polar Burst etc. lovesc zona din fata eroului, cu stun/freeze aplicate din datele originale
+- chei de poarta: acceptarea questului Beat the Bully da GateKey (ca `Sigils.Area1Map5.giveKey`), iar cheile de zona vin din recompensele de quest
+- sigilii terminate: cand toate questurile unui sigiliu sunt completate, prop-ul devine BaseSigilOff si nu mai raspunde la E
 - EXP/level up (`22*lvl^2+40`, +3 puncte atribut), gold per kill (`lvl*1.75`, x4 boss)
 - loot din tabelele `loot` ale inamicilor (procent cumulativ), drop-uri pe jos, pickup
 - inventar (I), echipare arme/armuri, potiuni pe Z/X, puncte de atribut
