@@ -43,6 +43,7 @@ export class Game {
     this.projectiles = [];
     this.materials = [];
     this.dialogue = null;
+    this.worldMapOpen = false;
     this.time = 8;
     this.attackCooldown = 0;
     this.heroAttackTimer = 0;
@@ -1515,6 +1516,7 @@ export class Game {
     this.drawNight(ctx);
     drawHud(ctx, this);
     if (this.dialogue) drawDialogue(ctx, this);
+    if (this.worldMapOpen) this.drawWorldMap(ctx);
   }
 
   drawEntities(ctx, cam, props) {
@@ -1585,6 +1587,52 @@ export class Game {
       ctx.fillStyle = `rgba(255,40,40,${Math.max(0, this.heroHitFlash)})`;
       ctx.fillRect(0, 0, 720, 528);
     }
+  }
+
+  toggleWorldMap() {
+    this.worldMapOpen = !this.worldMapOpen;
+    this.paused = this.worldMapOpen || !!this.dialogue;
+  }
+
+  drawWorldMap(ctx) {
+    const S = 0.5;
+    const W = 640;
+    const H = 480;
+    const ox = 40;
+    const oy = 24;
+    ctx.save();
+    ctx.fillStyle = 'rgba(8,10,6,.85)';
+    ctx.fillRect(0, 0, 720, 528);
+    if (hasSprite('intWorldMapBG')) drawSprite(ctx, 'intWorldMapBG', 1, ox + W / 2, oy + H, { scale: S });
+    else {
+      ctx.fillStyle = '#2b3b46';
+      ctx.fillRect(ox, oy, W, H);
+    }
+    const cur = this.world.map.wmc;
+    for (const [key, map] of Object.entries(this.data.maps)) {
+      if (!map.wmc) continue;
+      const unlocked = this.hero.teleports.includes(key);
+      const isCur = key === this.world.key;
+      const mx = ox + map.wmc[0] * S;
+      const my = oy + map.wmc[1] * S;
+      if (isCur) {
+        drawSprite(ctx, 'worldMapHero', 1, mx, my, { scale: 0.7, fallback: false });
+      } else if (unlocked) {
+        drawSprite(ctx, 'worldMapMarker', 1, mx, my, { scale: 0.7, fallback: false });
+      } else {
+        ctx.fillStyle = 'rgba(0,0,0,.25)';
+        ctx.fillRect(mx - 1, my - 1, 2, 2);
+      }
+    }
+    ctx.font = 'bold 13px Trebuchet MS';
+    ctx.fillStyle = '#ffe9b0';
+    ctx.textAlign = 'left';
+    ctx.fillText(this.world.map.name, ox, oy - 8);
+    ctx.font = '11px Verdana';
+    ctx.fillStyle = '#cbb98c';
+    ctx.textAlign = 'right';
+    ctx.fillText('markers = discovered teleports   -   M / Esc to close', ox + W, oy + H + 16);
+    ctx.restore();
   }
 
   drawNight(ctx) {

@@ -42,14 +42,16 @@ Jucabil acum:
 - obiecte distructibile: tufisuri din `mapBreakableArr`, taiate cu atacul, cu sansa de ierburi sau gold
 - ciclu zi/noapte: timp 0-24 cu overlay intunecat noaptea, ceas in HUD, 0.25 ore la 30 secunde ca in `Time.as`
 - dialoguri de poveste: 10 evenimente (46 replici) extrase din `MapEvents`, afisate o singura data la intrarea in harta, cu flag salvat
+- world map (M): harta originala a insulei, marker pentru erou si pentru punctele de teleport descoperite
+- lant de questuri verificat automat: toate cele 77 de questuri din master list se pot accepta si termina in ordinea prerechizitelor
 - bossi: 15 bossi, apar doar cat timp questul lor e activ, anunt "BOSS", sangele de titan cade din loot
 - rate de stat pentru inamici: STR/DEF/AGI/MAG = baza + nivel * rata, ca in `Character.setStats`
 
 Lipseste (urmatoarele etape, in ordinea prioritatii):
 
 1. Abilitati speciale de boss si talismanele ca bonus pasiv
-2. Respawn-ul materialelor si evenimentele de harta (Area1Map2..12, EndGame)
-3. World map cu calatorie si dialoguri NPC/tutoriale
+2. Respawn-ul materialelor si calatoria din world map (click pe marker)
+3. Tutoriale pas cu pas (miscare, craft, pets) si ecranul de nume in stilul original
 4. Animatii de mers/atac pe directii si sunet complet pentru toate evenimentele
 5. Format de save apropiat de original (SharedObject cu SHA1 si sare)
 

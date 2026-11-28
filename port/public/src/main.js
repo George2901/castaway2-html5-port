@@ -81,6 +81,8 @@ function onKeyDown(e) {
   if (!game) return;
   if (k === 'escape') {
     if (panels?.open) panels.close();
+    if (game && game.worldMapOpen) game.toggleWorldMap();
+    if (game && game.dialogue) game.advanceDialogue();
     return;
   }
   if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(k)) e.preventDefault();
@@ -95,9 +97,10 @@ function onKeyDown(e) {
   if (k === 'p') { panels.toggle('stable'); return; }
   if (k === 'k') { panels.toggle('skills'); return; }
   if (k === 'o') { panels.toggle('save'); return; }
+  if (k === 'm') { game.toggleWorldMap(); return; }
+  if (k === 'u') { toast(toggleMute() ? 'Sound off' : 'Sound on'); return; }
   if (/^[1-8]$/.test(k) && game) { game.castSlot(Number(k) - 1); return; }
   if (k === 'e') { game.interact(); return; }
-  if (k === 'm') { toast(toggleMute() ? 'Sound off' : 'Sound on'); return; }
   if (k === ' ') { game.heroAttack(); return; }
   if (k === 'z') { game.useItem('Items.HealthPotion_sm'); return; }
   if (k === 'x') { game.useItem('Items.ManaPotion_sm'); return; }
