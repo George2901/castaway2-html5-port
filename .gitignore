@@ -14,3 +14,6 @@ tools/extract/__pycache__/
 game/
 logs/
 rea-dsh-bundle/
+
+# local copy of the original SWF (copyrighted, not distributed)
+work/
