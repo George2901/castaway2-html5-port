@@ -13,6 +13,23 @@ export function hasSprite(cls) {
   return images.has(cls) && images.get(cls).length > 0;
 }
 
+function loadImage(src, attempts = 3) {
+  return new Promise((resolve) => {
+    let left = attempts;
+    const tryLoad = () => {
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = () => {
+        left -= 1;
+        if (left <= 0) { resolve(null); return; }
+        setTimeout(tryLoad, 400 * (attempts - left));
+      };
+      img.src = src + (left < attempts ? `?retry=${attempts - left}` : '');
+    };
+    tryLoad();
+  });
+}
+
 export async function loadSprites(manifest, onProgress) {
   const entries = Object.entries(manifest);
   const jobs = [];
@@ -26,10 +43,16 @@ export async function loadSprites(manifest, onProgress) {
   for (const [cls, count] of entries) {
     const frames = [];
     for (let i = 1; i <= count; i++) {
-      const img = new Image();
-      img.src = `./img/sym/${encodeURIComponent(cls)}/${i}.png`;
-      const job = img.decode().catch(() => null).then(tick);
-      frames.push(img);
+      const src = `./img/sym/${encodeURIComponent(cls)}/${i}.png`;
+      const holder = new Image();
+      frames.push(holder);
+      const job = loadImage(src).then((img) => {
+        if (img) {
+          holder.src = img.src;
+          return holder.decode().catch(() => null);
+        }
+        return null;
+      }).then(tick);
       jobs.push(job);
     }
     images.set(cls, frames);
