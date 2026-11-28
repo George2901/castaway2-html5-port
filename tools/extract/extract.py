@@ -493,6 +493,49 @@ def load_skills():
     return out
 
 
+EVENT_MAPS = {
+    "GameIntro": "Area1/Map1",
+    "Area1Map2": "Area1/Map2",
+    "Area1Map3": "Area1/Map3",
+    "Area1Map4": "Area1/Map4",
+    "Area1Map5": "Area1/Map5",
+    "Area1Map8": "Area1/Map8",
+    "Area1Map12": "Area1/Map12",
+    "Area2Map5": "Area2/Map5",
+    "Area3Map9": "Area3/Map9",
+    "EndGame": "Area8/Map11",
+}
+
+
+def load_dialogues():
+    """Every Dialogue.showDialogue([...]) call, flattened per event class."""
+    out = {}
+    root = os.path.join(SRC, "MapEvents")
+    for f in sorted(os.listdir(root)):
+        if not f.endswith(".as"):
+            continue
+        src = open(os.path.join(root, f), encoding="utf-8", errors="replace").read()
+        lines = []
+        for m in re.finditer(r"Dialogue\.showDialogue\(", src):
+            p = Parser(src, m.end())
+            try:
+                val = p.value()
+            except ValueError:
+                continue
+            for line in val:
+                if not isinstance(line, list) or len(line) < 2:
+                    continue
+                speaker = line[0]
+                if speaker == "HeroInfo.charName":
+                    speaker = "hero"
+                lines.append([speaker, line[1]])
+        cls = f[:-3]
+        if not lines:
+            continue
+        out[cls] = {"cls": cls, "map": EVENT_MAPS.get(cls), "lines": lines}
+    return out
+
+
 def load_sigils():
     out = {}
     root = os.path.join(SRC, "Sigils")
@@ -522,6 +565,7 @@ def main():
     sigils = load_sigils()
     stores = load_stores()
     skills = load_skills()
+    dialogues = load_dialogues()
     statues = load_statues()
 
     # image index: class name -> sprite directory (from ffdec sprite export names)
@@ -547,6 +591,7 @@ def main():
     json.dump(stores, open(os.path.join(OUT, "stores.json"), "w"), separators=(",", ":"))
     json.dump(statues, open(os.path.join(OUT, "statues.json"), "w"), separators=(",", ":"))
     json.dump(skills, open(os.path.join(OUT, "skills.json"), "w"), separators=(",", ":"))
+    json.dump(dialogues, open(os.path.join(OUT, "dialogues.json"), "w"), separators=(",", ":"))
     json.dump(sprites, open(os.path.join(OUT, "sprites.json"), "w"), separators=(",", ":"))
     print("maps %d, items %d, enemies %d, quests %d, recipes %d, gates %d, sigils %d, sprite dirs %d" % (
         len(maps), len(items), len(enemies), len(quests["quests"]), len(recipes), len(gates), len(sigils), len(sprites)))

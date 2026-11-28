@@ -38,11 +38,13 @@ Jucabil acum:
 - minereuri: noduri de materiale spawnate pe tile-uri walkable (IronOre, SapphireShard etc.), sparte cu atacuri si colectate in inventar
 - obiecte distructibile: tufisuri din `mapBreakableArr`, taiate cu atacul, cu sansa de ierburi sau gold
 - ciclu zi/noapte: timp 0-24 cu overlay intunecat noaptea, ceas in HUD, 0.25 ore la 30 secunde ca in `Time.as`
+- dialoguri de poveste: 10 evenimente (46 replici) extrase din `MapEvents`, afisate o singura data la intrarea in harta, cu flag salvat
+- bossi: 15 bossi, apar doar cat timp questul lor e activ, anunt "BOSS", sangele de titan cade din loot
 - rate de stat pentru inamici: STR/DEF/AGI/MAG = baza + nivel * rata, ca in `Character.setStats`
 
 Lipseste (urmatoarele etape, in ordinea prioritatii):
 
-1. Bossi: abilitati speciale si faze, plus talismanele ca bonus pasiv
+1. Abilitati speciale de boss si talismanele ca bonus pasiv
 2. Respawn-ul materialelor si evenimentele de harta (Area1Map2..12, EndGame)
 3. World map cu calatorie si dialoguri NPC/tutoriale
 4. Animatii de mers/atac pe directii si sunet complet pentru toate evenimentele

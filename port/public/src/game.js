@@ -13,7 +13,7 @@ function frameFor(dir) {
   return 3;
 }
 import { expNeeded, maxHP, maxMP, meleeDamage, spellDamage, isMissed, enemyExp, enemyMoney } from './combat.js';
-import { drawHud } from './ui.js';
+import { drawHud, drawDialogue } from './ui.js';
 import { Quests } from './quests.js';
 import { playSfx, playMusic } from './sounds.js';
 
@@ -42,6 +42,7 @@ export class Game {
     this.lastSwing = 0;
     this.projectiles = [];
     this.materials = [];
+    this.dialogue = null;
     this.time = 8;
     this.attackCooldown = 0;
     this.heroAttackTimer = 0;
@@ -86,11 +87,13 @@ export class Game {
       skillPoints: 0,
       cooldowns: {},
       status: {},
+      flags: {},
       skills: [],
       skillSlots: [null, null, null, null, null, null, null, null],
       skillPoints: 0,
       cooldowns: {},
       status: {},
+      flags: {},
       pets: [],
       eggs: [],
       deadPets: [],
@@ -112,6 +115,7 @@ export class Game {
     this.zoneText = map.name;
     this.zoneTextTimer = 4;
     playMusic('musicGameplay');
+    this.checkDialogue();
   }
 
   fromSave(save) {
@@ -156,6 +160,7 @@ export class Game {
     this.hero.skills = save.skills || [];
     this.hero.skillSlots = save.skillSlots || [null, null, null, null, null, null, null, null];
     this.hero.skillPoints = save.skillPoints || 0;
+    this.hero.flags = save.flags || {};
     this.hero.cooldowns = save.cooldowns || {};
     this.hero.pets = save.pets || [];
     this.hero.eggs = save.eggs || [];
@@ -187,6 +192,7 @@ export class Game {
       teleports: h.teleports, statues: h.statues,
       pets: h.pets, eggs: h.eggs, deadPets: h.deadPets, activePet: h.activePet,
       skills: h.skills, skillSlots: h.skillSlots, skillPoints: h.skillPoints, cooldowns: h.cooldowns,
+      flags: h.flags,
       playtime: Math.round(this.playtime),
     };
   }
@@ -312,9 +318,17 @@ export class Game {
     this.enemies = [];
     this.drops = [];
     const map = this.world.map;
+    let bossHere = null;
     for (const [cls, tx, ty] of map.enemies) {
       const ref = this.data.enemies[cls];
       if (!ref) continue;
+      // bosses only exist while their quest is active (Map.as:834)
+      if (ref.isBoss && ref.bossQuest) {
+        const quest = String(ref.bossQuest).split('.').pop();
+        const active = this.hero.questState?.active?.some((q) => q.cls === quest);
+        if (!active) continue;
+        bossHere = ref.charName || cls;
+      }
       const lvl = ref.lvl || 1;
       const str = Math.round((ref.STR || 1) + lvl * (ref.STR_Rate || 0));
       const def = Math.round((ref.DEF || 1) + lvl * (ref.DEF_Rate || 0));
@@ -348,6 +362,11 @@ export class Game {
     }
     this.spawnMaterials();
     this.spawnPet();
+    if (bossHere) {
+      this.toast(`BOSS: ${bossHere}`);
+      this.zoneText = `BOSS - ${bossHere}`;
+      this.zoneTextTimer = 3.5;
+    }
     // visiting a map that has a teleport store registers the teleport point (Map.build -> Teleport.checkTeleportAdded)
     if (map.stores.some((st) => st.kind === 'Teleport') && !this.hero.teleports.includes(this.world.key)) {
       this.hero.teleports.push(this.world.key);
@@ -379,6 +398,7 @@ export class Game {
     this.placeHero(map, tx, ty);
     this.spawnMapEntities();
     this.updatePrompt();
+    this.checkDialogue();
     this.transitionLock = 0.6;
     this.ignoreLink = { tx, ty };
     this.cam.x = this.hero.x - this.cam.w / 2;
@@ -684,6 +704,35 @@ export class Game {
         h.teleports.push(this.world.key);
         this.toast('Teleport point discovered');
       }
+    }
+  }
+
+  checkDialogue() {
+    const events = this.data.dialogues || {};
+    for (const ev of Object.values(events)) {
+      if (!ev.map || ev.map !== this.world.key) continue;
+      if (this.hero.flags[`dlg:${ev.cls}`]) continue;
+      this.hero.flags[`dlg:${ev.cls}`] = true;
+      this.startDialogue(ev);
+      return true;
+    }
+    return false;
+  }
+
+  startDialogue(ev) {
+    if (!ev || !ev.lines || !ev.lines.length) return;
+    this.dialogue = { ev, index: 0 };
+    this.paused = true;
+    drawDialogue(this.ctx, this);
+  }
+
+  advanceDialogue() {
+    if (!this.dialogue) return;
+    this.dialogue.index += 1;
+    if (this.dialogue.index >= this.dialogue.ev.lines.length) {
+      this.dialogue = null;
+      this.paused = false;
+      this.save(true);
     }
   }
 
@@ -1444,6 +1493,7 @@ export class Game {
     this.world.render(ctx, this.cam, (c, cam, props) => this.drawEntities(c, cam, props));
     this.drawNight(ctx);
     drawHud(ctx, this);
+    if (this.dialogue) drawDialogue(ctx, this);
   }
 
   drawEntities(ctx, cam, props) {

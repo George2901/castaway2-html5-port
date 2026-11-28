@@ -84,6 +84,10 @@ function onKeyDown(e) {
     return;
   }
   if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(k)) e.preventDefault();
+  if (game.dialogue) {
+    if (k === ' ' || k === 'enter') { e.preventDefault(); game.advanceDialogue(); }
+    return;
+  }
   if (panels?.open) return;
   if (k === 'i') { panels.toggle('inventory'); return; }
   if (k === 'c') { panels.toggle('crafting'); return; }
@@ -107,6 +111,7 @@ window.addEventListener('keydown', onKeyDown);
 window.addEventListener('keyup', onKeyUp);
 canvas.addEventListener('mousedown', (e) => {
   if (!game || panels?.open) return;
+  if (game.dialogue) { game.advanceDialogue(); return; }
   if (e.button === 0) game.heroAttack();
 });
 
@@ -177,6 +182,16 @@ window.__castaway = {
     running = true;
     last = performance.now();
     requestAnimationFrame(loop);
+    return true;
+  },
+  skipDialogues() {
+    if (!game) return false;
+    game.hero.flags = game.hero.flags || {};
+    for (const ev of Object.values(data.dialogues || {})) game.hero.flags[`dlg:${ev.cls}`] = true;
+    if (game.dialogue) {
+      game.dialogue = null;
+      game.paused = false;
+    }
     return true;
   },
   save: () => game && writeSlot(game.slot || 1, game.toSave()),

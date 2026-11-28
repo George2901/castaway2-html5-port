@@ -1,11 +1,11 @@
 // Data loading for the Castaway 2 port. The JSON files are produced by tools/extract/extract.py.
 export async function loadData() {
-  const names = ['maps', 'items', 'enemies', 'recipes', 'quests', 'gates', 'sigils', 'sounds', 'stores', 'statues', 'skills', 'manifest'];
+  const names = ['maps', 'items', 'enemies', 'recipes', 'quests', 'gates', 'sigils', 'sounds', 'stores', 'statues', 'skills', 'dialogues', 'manifest'];
   const files = await Promise.all(names.map((n) => fetch(`./data/${n}.json`).then((r) => {
     if (!r.ok) throw new Error(`cannot load data/${n}.json: ${r.status}`);
     return r.json();
   })));
-  const [maps, items, enemies, recipes, quests, gates, sigils, sounds, stores, statues, skills, manifest] = files;
+  const [maps, items, enemies, recipes, quests, gates, sigils, sounds, stores, statues, skills, dialogues, manifest] = files;
   // Items are keyed by their qualified class (Armor.Arms.Golem) because short names collide
   // between packages. Add short aliases so content references (loot tables, recipes) resolve.
   for (const key of Object.keys(items)) {
@@ -24,6 +24,7 @@ export async function loadData() {
     stores,
     statues,
     skills,
+    dialogues,
     manifest,
   };
 }

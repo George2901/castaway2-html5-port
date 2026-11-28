@@ -63,8 +63,10 @@ export function drawHud(ctx, game) {
     ctx.globalAlpha = 1;
   }
 
-  drawSlots(ctx, game);
-  drawStatuses(ctx, game);
+  if (!game.dialogue) {
+    drawSlots(ctx, game);
+    drawStatuses(ctx, game);
+  }
   drawMinimap(ctx, game);
   ctx.restore();
 }
@@ -221,6 +223,51 @@ function drawMinimap(ctx, game) {
 }
 
 // ------------------------------------------------------------------ panels
+export function drawDialogue(ctx, game) {
+  if (!game.dialogue) return;
+  const { ev, index } = game.dialogue;
+  const line = ev.lines[index] || ['', ''];
+  const speaker = line[0] === 'hero' ? game.hero.name : line[0];
+  const text = line[1];
+  ctx.save();
+  ctx.fillStyle = 'rgba(10,8,4,.9)';
+  roundRect(ctx, 56, 372, 608, 118, 10);
+  ctx.fill();
+  ctx.strokeStyle = '#a8792f';
+  ctx.lineWidth = 2;
+  roundRect(ctx, 56, 372, 608, 118, 10);
+  ctx.stroke();
+  ctx.fillStyle = '#ffd76a';
+  ctx.font = 'bold 15px Trebuchet MS';
+  ctx.textAlign = 'left';
+  ctx.fillText(speaker, 76, 398);
+  ctx.fillStyle = '#f2e6c9';
+  ctx.font = '14px Trebuchet MS';
+  wrapText(ctx, text, 76, 424, 570, 20);
+  ctx.fillStyle = '#cbb98c';
+  ctx.font = '11px Verdana';
+  ctx.textAlign = 'right';
+  ctx.fillText(`${index + 1}/${ev.lines.length}  -  click or Space`, 648, 480);
+  ctx.restore();
+}
+
+function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
+  const words = String(text).split(' ');
+  let line = '';
+  let cy = y;
+  for (const word of words) {
+    const test = line ? `${line} ${word}` : word;
+    if (ctx.measureText(test).width > maxWidth && line) {
+      ctx.fillText(line, x, cy);
+      line = word;
+      cy += lineHeight;
+    } else {
+      line = test;
+    }
+  }
+  if (line) ctx.fillText(line, x, cy);
+}
+
 export class Panels {
   constructor(game, data) {
     this.game = game;
