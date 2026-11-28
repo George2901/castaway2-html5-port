@@ -78,6 +78,8 @@ Datele sunt generate de `../tools/extract/extract.py` din `../rev/src/scripts` (
 
 ## Fidelitate
 
+Matrice completa pe sisteme, diferentele fata de original si lista de verificari automate: [docs/FIDELITY.md](../docs/FIDELITY.md).
+
 - Formulele de lupta, EXP, HP/MP si nivelare sunt copiate din cod (`Attack.as`, `Character.as`).
 - Hartile, tile-urile, obiectele, inamicii, itemele, retetele si questurile sunt datele reale ale jocului, nu inventate.
 - Diferente fata de original: grafica de personaj este statica (fara animatii de mers/atac), inamicii nu au toate abilitatile de boss, ratele de stat ale inamicilor nu sunt inca aplicate, nu exista ciclu zi/noapte, world map sau dialoguri NPC; talismanele nu dau bonus pasiv, materialele nu respawn si obiectele de decor nu sunt distructibile.

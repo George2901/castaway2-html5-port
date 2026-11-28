@@ -326,6 +326,7 @@ export class Panels {
     const g = this.game;
     const h = g.hero;
     const eq = Object.entries(h.equipment || {});
+    this.row(`Weight: ${g.currentWeight()} / ${g.maxWeight()}`, `${h.inv.length} items`, null);
 
     panelBody().appendChild(section('Equipped'));
     if (!eq.length) panelBody().appendChild(section('nothing equipped', true));

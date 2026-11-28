@@ -239,13 +239,37 @@ export class Game {
     return true;
   }
 
-  addItem(cls, qty = 1) {
-    if (!cls) return;
+  maxWeight() {
+    const h = this.hero;
+    return Math.round(h.str * 15 + h.lvl * 2 + 50);
+  }
+
+  currentWeight() {
+    let w = 0;
+    for (const entry of this.hero.inv) {
+      const it = this.data.items[entry.cls];
+      if (it && it.itemWeight) w += it.itemWeight * entry.qty;
+    }
+    for (const cls of Object.values(this.hero.equipment || {})) {
+      const it = this.data.items[cls];
+      if (it && it.itemWeight) w += it.itemWeight;
+    }
+    return w;
+  }
+
+  addItem(cls, qty = 1, force = false) {
+    if (!cls) return false;
     const it = this.data.items[cls];
+    const weight = (it && it.itemWeight ? it.itemWeight : 1) * qty;
+    if (!force && this.currentWeight() + weight > this.maxWeight()) {
+      this.toast('Too heavy - raise STR or sell something');
+      return false;
+    }
     const stack = it ? it.stackable !== false : true;
     const found = this.hero.inv.find((i) => i.cls === cls);
     if (found && stack) found.qty += qty;
     else this.hero.inv.push({ cls, qty });
+    return true;
   }
 
   removeItem(cls, qty = 1) {
@@ -658,8 +682,8 @@ export class Game {
     for (const d of this.drops) {
       d.t += 1;
       if (!d.picked && Math.hypot(d.x - h.x, d.y - h.y) < 34) {
+        if (!this.addItem(d.cls, 1)) { d.t += 1; continue; }
         d.picked = true;
-        this.addItem(d.cls, 1);
         playSfx('SFXItemPickUp', 0.4);
         const it = this.data.items[d.cls];
         this.toast(`Picked up ${it?.itemName || d.cls}`);
@@ -852,7 +876,7 @@ export class Game {
   takeStatue(p) {
     const def = this.data.statues[p.cls];
     if (!def) return;
-    this.addItem(def.item, 1);
+    this.addItem(def.item, 1, true);
     if (!this.hero.statues.includes(p.cls)) this.hero.statues.push(p.cls);
     this.world.setPropName(p.x, p.y, def.newPropName);
     const it = this.data.items[def.item];
@@ -869,8 +893,8 @@ export class Game {
       this.toast('Not enough gold');
       return false;
     }
+    if (!this.addItem(cls, qty)) return false;
     this.hero.gold -= price;
-    this.addItem(cls, qty);
     playSfx('SFXClick', 0.35);
     return true;
   }
@@ -888,6 +912,12 @@ export class Game {
   forgeItem(forge) {
     const has = forge.need.every(([cls, n]) => this.countItem(cls) >= n);
     if (!has) return false;
+    const res = this.data.items[forge.result[0]];
+    const extra = (res && res.itemWeight ? res.itemWeight : 1) * forge.result[1];
+    if (this.currentWeight() + extra > this.maxWeight()) {
+      this.toast('Too heavy to forge that');
+      return false;
+    }
     for (const [cls, n] of forge.need) this.removeItem(cls, n);
     this.addItem(forge.result[0], forge.result[1]);
     if (this.quests) this.quests.onCraft(forge.result[0]);
@@ -910,6 +940,7 @@ export class Game {
     this.hero.gold -= cost;
     this.hero.hp = this.heroMaxHp();
     this.hero.mp = this.heroMaxMp();
+    this.time = 8;
     playSfx('SFXSleep', 0.5);
     this.toast('You feel rested');
     return true;
@@ -1258,7 +1289,7 @@ export class Game {
     this.floatText(`-${power}`, m.x, m.y - 40, '#d9c6a0');
     if (m.hits > 0) return;
     this.materials = this.materials.filter((x) => x !== m);
-    this.addItem(m.cls, 1);
+    this.addItem(m.cls, 1, true);
     const it = this.data.items[m.cls];
     this.toast(`Mined ${it?.itemName || m.cls}`);
     playSfx('SFXRockBreak', 0.45);
@@ -1478,6 +1509,12 @@ export class Game {
   craft(recipe) {
     for (const [cls, n] of recipe.ingredients) {
       if (this.countItem(cls) < n) return false;
+    }
+    const result = this.data.items[recipe.result[0]];
+    const extra = (result && result.itemWeight ? result.itemWeight : 1) * recipe.result[1];
+    if (this.currentWeight() + extra > this.maxWeight()) {
+      this.toast('Too heavy to craft that');
+      return false;
     }
     for (const [cls, n] of recipe.ingredients) this.removeItem(cls, n);
     this.addItem(recipe.result[0], recipe.result[1]);

@@ -139,7 +139,7 @@ export class Quests {
     for (const r of q.questRewards || []) {
       const item = short(r[0]);
       const qty = r[1] || 1;
-      for (let i = 0; i < qty; i++) g.addItem(item, 1);
+      for (let i = 0; i < qty; i++) g.addItem(item, 1, true);
       const it = this.data.items[item];
       g.toast(`Reward: ${it?.itemName || item} x${qty}`);
     }
