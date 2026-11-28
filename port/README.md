@@ -8,7 +8,9 @@ Port original, scris de la zero in JavaScript (ES modules, Canvas2D, fara framew
 ./serve.sh          # http://127.0.0.1:8099
 ```
 
-Sau orice server static pentru `port/public` (modulul ES cere HTTP, nu merge cu file://).
+Sau orice server static pentru `port/public` (modulul ES cere HTTP, nu merge cu file://). Pe macOS poti dubla click pe `port/play.command`, care porneste serverul si deschide browserul.
+
+Nu deschide `index.html` direct din Finder: browserul blocheaza modulele ES pe `file://` si ramane ecranul gol.
 
 Verificare automata (headless Chrome, din radacina proiectului): `cd tools/preview && PUPPETEER_CACHE_DIR=$PWD/.chrome node test4.js` (questuri/porti) sau `test5.js` (save de questuri).
 
