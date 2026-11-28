@@ -9,3 +9,8 @@ tools/ffdec/
 tools/jpexs-decompiler/
 tools/preview/
 tools/extract/__pycache__/
+
+# unrelated workspace folders (extracted data from an earlier session, DSH plugin bundle, logs)
+game/
+logs/
+rea-dsh-bundle/
