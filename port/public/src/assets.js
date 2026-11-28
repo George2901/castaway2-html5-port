@@ -13,15 +13,22 @@ export function hasSprite(cls) {
   return images.has(cls) && images.get(cls).length > 0;
 }
 
-export async function loadSprites(manifest) {
+export async function loadSprites(manifest, onProgress) {
   const entries = Object.entries(manifest);
   const jobs = [];
+  let done = 0;
+  let total = 0;
+  for (const [, count] of entries) total += count;
+  const tick = () => {
+    done += 1;
+    if (onProgress && (done % 25 === 0 || done === total)) onProgress(done, total);
+  };
   for (const [cls, count] of entries) {
     const frames = [];
     for (let i = 1; i <= count; i++) {
       const img = new Image();
       img.src = `./img/sym/${encodeURIComponent(cls)}/${i}.png`;
-      const job = img.decode().catch(() => null);
+      const job = img.decode().catch(() => null).then(tick);
       frames.push(img);
       jobs.push(job);
     }

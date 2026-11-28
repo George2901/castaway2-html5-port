@@ -27,6 +27,10 @@ window.addEventListener('resize', fit);
 fit();
 
 function startGame(fresh) {
+  if (!data) {
+    versionEl.textContent = 'Still loading the game assets, please wait a few seconds...';
+    return;
+  }
   titleEl.classList.add('hidden');
   game = new Game(data, canvas);
   game.onToast = toast;
@@ -87,7 +91,8 @@ function onKeyDown(e) {
   }
   if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(k)) e.preventDefault();
   if (game.dialogue) {
-    if (k === ' ' || k === 'enter') { e.preventDefault(); game.advanceDialogue(); }
+    e.preventDefault();
+    game.advanceDialogue();
     return;
   }
   if (panels?.open) return;
@@ -118,18 +123,25 @@ canvas.addEventListener('mousedown', (e) => {
   if (e.button === 0) game.heroAttack();
 });
 
+btnNew.disabled = true;
+btnContinue.disabled = true;
 btnNew.addEventListener('click', () => { playMusic('musicTitle'); startGame(true); });
 btnContinue.addEventListener('click', () => { playMusic('musicTitle'); startGame(false); });
 
 (async function boot() {
   versionEl.textContent = 'porting build - data from Castaway 2 v1.26';
   try {
+    versionEl.textContent = 'Loading data...';
     data = await loadData();
     initSounds(data.sounds);
-    await loadSprites(data.manifest);
+    versionEl.textContent = 'Loading sprites... 0%';
+    await loadSprites(data.manifest, (done, total) => {
+      versionEl.textContent = `Loading sprites... ${Math.round((done / total) * 100)}%`;
+    });
     versionEl.textContent = `data loaded: ${Object.keys(data.maps).length} maps, ${Object.keys(data.items).length} items, ` +
       `${Object.keys(data.enemies).length} enemies, ${data.recipes.length} recipes, ${spriteCount()} sprite classes`;
     migrateOldSave();
+    btnNew.disabled = false;
     btnContinue.disabled = !hasAnySave();
     if (!hasAnySave()) btnContinue.classList.add('dim');
   } catch (err) {
